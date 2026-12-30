@@ -85,6 +85,11 @@ th{background:#edf2ee}
 
 <label>Ürün açıklaması</label>
 <input id="aciklama" placeholder="Ürün özellikleri">
+  
+<label>Ürün fotoğrafı</label>
+<input id="fotograf" type="file" accept="image/*">
+<img id="onizleme" style="display:none;width:120px;height:120px;object-fit:contain;border-radius:10px;margin:10px 0">
+
 
 <button onclick="ekle()">ÜRÜNÜ KAYDET</button>
 </div>
@@ -132,7 +137,18 @@ localStorage.setItem("tuzcuoglu_urunler",JSON.stringify(urunler));
 listele();
 }
 
-function ekle(){
+function fotoOku(){
+  return new Promise(resolve=>{
+    const f=document.getElementById("fotograf").files[0];
+    if(!f){resolve("");return;}
+    const r=new FileReader();
+    r.onload=()=>resolve(r.result);
+    r.onerror=()=>resolve("");
+    r.readAsDataURL(f);
+  });
+}
+
+async function ekle(){
 let ad=document.getElementById("ad").value.trim();
 let kod=document.getElementById("kod").value.trim();
 let miktar=Number(document.getElementById("miktar").value);
@@ -143,6 +159,8 @@ alert("Bu ürün kodu zaten kayıtlı.");return;
 }
 if(miktar<0){alert("Stok miktarı hatalı.");return;}
 
+const fotograf=await fotoOku();
+
 urunler.push({
 id:Date.now(),
 ad,kod,
@@ -150,7 +168,9 @@ marka:document.getElementById("marka").value,
 alis:Number(document.getElementById("alis").value)||0,
 satis:Number(document.getElementById("satis").value)||0,
 stok:miktar,
-aciklama:document.getElementById("aciklama").value
+aciklama:document.getElementById("aciklama").value,
+fotograf:fotograf
+
 });
 kaydet();
 alert("Ürün kaydedildi.");
