@@ -213,3 +213,41 @@ footer p {
     font-size: 27px;
   }
 }
+
+/* Ana sayfa görsel düzeltmesi */
+.hero-art {
+  position: relative;
+  width: 100%;
+  min-height: 240px;
+  margin-top: 45px;
+  border-radius: 38px;
+  background: linear-gradient(135deg, #173d2b, #245b40);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: white;
+}
+
+.hero-art::before {
+  content: "GÜVENİLİR YEDEK PARÇA";
+  position: relative;
+  z-index: 2;
+  color: white;
+  font-size: clamp(20px, 5vw, 32px);
+  font-weight: bold;
+  letter-spacing: 2px;
+  text-align: center;
+}
+
+.hero-art::after {
+  content: "⚙";
+  position: absolute;
+  right: 10%;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 130px;
+  color: white;
+  opacity: 0.12;
+  animation: none;
+}
