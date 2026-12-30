@@ -1,0 +1,195 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tuzcuoğlu Kardeşler - Stok Yönetimi</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5f8;font-family:Arial;color:#202b3c}
+header{background:#173d2b;color:white;padding:22px 18px}
+header h2{margin:0 0 7px}
+header p{margin:0;color:#d8e8dc}
+main{max-width:900px;margin:auto;padding:16px}
+.card{background:white;border-radius:12px;padding:18px;margin-bottom:16px;box-shadow:0 2px 10px #0000000b}
+h3{margin-top:0}
+input,select,button{width:100%;padding:13px;margin:6px 0 12px;border:1px solid #ccd3dc;border-radius:8px;font-size:15px}
+button{background:#174b32;color:white;border:0;font-weight:bold}
+button:active{opacity:.8}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.stat{background:#edf4ef;padding:13px;border-radius:9px;text-align:center}
+.stat strong{display:block;font-size:22px;margin-top:7px}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:500px}
+th,td{padding:11px;border-bottom:1px solid #eee;text-align:left}
+th{background:#edf2ee}
+.small{font-size:12px;color:#687386}
+.danger{background:#a52b2b}
+@media(max-width:480px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+<h2>TUZCUOĞLU KARDEŞLER</h2>
+<p>Ürün ve Stok Yönetim Paneli</p>
+</header>
+<main>
+
+<div class="card">
+<h3>Stok Durumu</h3>
+<div class="stats">
+<div class="stat">Ürün Sayısı<strong id="adet">0</strong></div>
+<div class="stat">Toplam Stok<strong id="stok">0</strong></div>
+<div class="stat">Azalan Stok<strong id="az">0</strong></div>
+</div>
+</div>
+
+<div class="card">
+<h3>Yeni Ürün Ekle</h3>
+<label>Ürün adı</label>
+<input id="ad" placeholder="Örnek: Motor karbüratörü">
+
+<div class="grid">
+<div>
+<label>Marka</label>
+<select id="marka">
+<option>STIHL</option>
+<option>HUSQVARNA</option>
+<option>OLEO-MAC</option>
+<option>ANTOR</option>
+<option>KATANA</option>
+<option>LOMBARDINI</option>
+</select>
+</div>
+<div>
+<label>Ürün kodu</label>
+<input id="kod" placeholder="Ürün kodu">
+</div>
+</div>
+
+<div class="grid">
+<div>
+<label>Alış fiyatı (TL)</label>
+<input id="alis" type="number" min="0" placeholder="0">
+</div>
+<div>
+<label>Satış fiyatı (TL)</label>
+<input id="satis" type="number" min="0" placeholder="0">
+</div>
+</div>
+
+<label>Başlangıç stok miktarı</label>
+<input id="miktar" type="number" min="0" value="0">
+
+<label>Ürün açıklaması</label>
+<input id="aciklama" placeholder="Ürün özellikleri">
+
+<button onclick="ekle()">ÜRÜNÜ KAYDET</button>
+</div>
+
+<div class="card">
+<h3>Stok Girişi / Çıkışı</h3>
+<label>Ürün seç</label>
+<select id="urun"></select>
+<label>İşlem</label>
+<select id="islem">
+<option value="giris">Stok girişi</option>
+<option value="cikis">Stok çıkışı</option>
+</select>
+<label>Miktar</label>
+<input id="hareket" type="number" min="1" placeholder="Adet">
+<button onclick="stokIsle()">STOK İŞLEMİNİ KAYDET</button>
+</div>
+
+<div class="card">
+<h3>Ürün Listesi</h3>
+<input id="ara" placeholder="Ürün adı veya koduyla ara..." oninput="listele()">
+<div class="tablewrap">
+<table>
+<thead>
+<tr>
+<th>Ürün</th>
+<th>Marka</th>
+<th>Kod</th>
+<th>Stok</th>
+<th>Satış fiyatı</th>
+</tr>
+</thead>
+<tbody id="liste"></tbody>
+</table>
+</div>
+</div>
+<p class="small">İlk test sürümü: Kayıtlar bu tarayıcıda saklanır. Ortak ve güvenli stok yönetimi için veritabanı bağlantısı gereklidir.</p>
+</main>
+
+<script>
+let urunler=JSON.parse(localStorage.getItem("tuzcuoglu_urunler")||"[]");
+
+function kaydet(){
+localStorage.setItem("tuzcuoglu_urunler",JSON.stringify(urunler));
+listele();
+}
+
+function ekle(){
+let ad=document.getElementById("ad").value.trim();
+let kod=document.getElementById("kod").value.trim();
+let miktar=Number(document.getElementById("miktar").value);
+
+if(!ad||!kod){alert("Ürün adı ve kodu zorunludur.");return;}
+if(urunler.some(u=>u.kod.toLowerCase()===kod.toLowerCase())){
+alert("Bu ürün kodu zaten kayıtlı.");return;
+}
+if(miktar<0){alert("Stok miktarı hatalı.");return;}
+
+urunler.push({
+id:Date.now(),
+ad,kod,
+marka:document.getElementById("marka").value,
+alis:Number(document.getElementById("alis").value)||0,
+satis:Number(document.getElementById("satis").value)||0,
+stok:miktar,
+aciklama:document.getElementById("aciklama").value
+});
+kaydet();
+alert("Ürün kaydedildi.");
+["ad","kod","alis","satis","aciklama"].forEach(id=>document.getElementById(id).value="");
+document.getElementById("miktar").value=0;
+}
+
+function stokIsle(){
+let id=Number(document.getElementById("urun").value);
+let miktar=Number(document.getElementById("hareket").value);
+let u=urunler.find(x=>x.id===id);
+if(!u||miktar<=0){alert("Ürün ve miktar seçiniz.");return;}
+if(document.getElementById("islem").value==="giris"){
+u.stok+=miktar;
+}else{
+if(u.stok<miktar){alert("Yetersiz stok!");return;}
+u.stok-=miktar;
+}
+kaydet();
+document.getElementById("hareket").value="";
+alert("Stok işlemi kaydedildi.");
+}
+
+function listele(){
+let arama=document.getElementById("ara").value.toLowerCase();
+let gorunen=urunler.filter(u=>(u.ad+" "+u.kod+" "+u.marka).toLowerCase().includes(arama));
+document.getElementById("liste").innerHTML=gorunen.map(u=>
+`<tr><td>${u.ad}</td><td>${u.marka}</td><td>${u.kod}</td><td>${u.stok}</td><td>${u.satis.toLocaleString("tr-TR")} TL</td></tr>`
+).join("");
+
+document.getElementById("adet").textContent=urunler.length;
+document.getElementById("stok").textContent=urunler.reduce((s,u)=>s+u.stok,0);
+document.getElementById("az").textContent=urunler.filter(u=>u.stok<=3).length;
+
+document.getElementById("urun").innerHTML=urunler.map(u=>
+`<option value="${u.id}">${u.ad} - ${u.kod} (Stok: ${u.stok})</option>`
+).join("");
+}
+listele();
+</script>
+</body>
+</html>
